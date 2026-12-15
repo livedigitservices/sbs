@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { Phone, MapPin, Store, Briefcase, SearchX, ChevronLeft, ChevronRight } from 'lucide-react'
 import api from '../../api'
 import { normalizeCards } from '../../utils/franchise'
+import { withBuiltInServiceProviders } from '../../data/serviceProviders'
 import SearchBar from '../../components/SearchBar'
 
 const STATE_COLORS = ['#4488FF', '#FF4444', '#44DD88', '#FFD700', '#FF88AA', '#AA88FF']
@@ -134,7 +135,9 @@ export default function Contact() {
   useEffect(() => {
     Promise.all([
       api.get('/contacts').then(r => setContacts(r.data)).catch(() => setContacts([])),
-      api.get('/franchise-partners').then(r => setFranchisePartners(normalizeCards(r.data))).catch(() => setFranchisePartners([])),
+      api.get('/franchise-partners')
+        .then(r => setFranchisePartners(withBuiltInServiceProviders(normalizeCards(r.data))))
+        .catch(() => setFranchisePartners(withBuiltInServiceProviders([]))),
     ]).finally(() => setLoading(false))
   }, [])
 
